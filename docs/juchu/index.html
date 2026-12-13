@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<script src="../config.js"></script>
+<script src="../app.js" data-app="juchu" data-sync="takada-juchu-v1"></script>
+<title>工事受注台帳 試作</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0c0c);--ink:light-dark(#111,#f2f2f2);--sub:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#e2e2e2,#2c2c2c);--card:light-dark(#f5f5f5,#171717);--mint:#b8f5d0;--mintink:light-dark(#0b5d34,#b8f5d0);--red:light-dark(#c00000,#ff7a7a);--redbg:light-dark(#fdecec,#3a1515);--org:light-dark(#a24a00,#ffb26b);--orgbg:light-dark(#fff0e2,#3a2412);--blu:light-dark(#1f3864,#a9c4ff);--blubg:light-dark(#e6edf7,#16223a);--yel:light-dark(#7a5b00,#ffe08a);--yelbg:light-dark(#fff6d6,#3a3112)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--mint);color:#0b0b0b;padding:18px 16px 0}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:700 clamp(26px,5vw,40px)/1.1 "Noto Sans JP";margin:0 0 4px}
+.lead{margin:0 0 14px;font-size:15px}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav button{border:0;background:transparent;font:700 15px "Noto Sans JP";padding:12px 16px;min-height:44px;border-radius:10px 10px 0 0;color:#0b0b0b;cursor:pointer;white-space:nowrap}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+nav .badge{display:inline-block;background:#c00000;color:#fff;border-radius:10px;font-size:12px;padding:0 7px;margin-left:6px}
+main{padding:20px 16px 60px}
+section{display:none}section.on{display:block}
+.note{font-size:13px;color:var(--sub)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--card);border-radius:14px;padding:16px}
+h2{font-size:20px;margin:0 0 10px}
+h3{font-size:16px;margin:14px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:22px;padding:8px 14px;min-height:44px;font:15px "Noto Sans JP";cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+textarea,input,select{width:100%;font:16px "Noto Sans JP";color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{min-height:120px;resize:vertical}
+button.btn{font:700 16px "Noto Sans JP";border-radius:12px;padding:12px 18px;min-height:48px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.btn.ghost{background:transparent;color:var(--ink)}
+button.btn.mint{background:var(--mint);color:#0b0b0b;border-color:var(--mint)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--mintink);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.mic{width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font-size:26px;cursor:pointer}
+.mic.live{background:#c00000;color:#fff;box-shadow:0 0 0 10px rgba(192,0,0,.15)}
+.f{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px 10px;align-items:center}
+.f label{font-size:14px;color:var(--sub)}
+.tag{font-size:12px;border-radius:6px;padding:1px 7px;font-weight:700;background:var(--mint);color:#0b5d34}
+.st{display:inline-block;border-radius:12px;padding:2px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.s-red{background:var(--redbg);color:var(--red)}.s-org{background:var(--orgbg);color:var(--org)}.s-blu{background:var(--blubg);color:var(--blu)}.s-yel{background:var(--yelbg);color:var(--yel)}.s-grn{background:var(--mint);color:#0b5d34}.s-gry{background:var(--card);color:var(--sub)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-size:13px;color:var(--sub);border-bottom:2px solid var(--ink);padding:8px 6px;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:8px 6px;vertical-align:middle}
+td input,td select{padding:6px 8px;font-size:15px}
+#tbl td:nth-child(3){min-width:14em}#tbl td:nth-child(4){min-width:5em}#tbl td:nth-child(12){min-width:15em}#tbl select{min-width:4.8em}#tbl input[data-k=amt]{width:7.5em}#tbl input[type=date]{min-width:9.8em}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.alert td{background:var(--redbg)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.msg{background:var(--card);border-radius:14px;padding:14px 16px;margin-bottom:10px;max-width:640px}
+.msg b{display:block;margin-bottom:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.kpi{border-radius:14px;padding:14px 16px;background:var(--card)}
+.kpi .v{font:700 30px "Space Grotesk","Noto Sans JP";margin-top:2px}
+.kpi.big{background:var(--mint);color:#0b0b0b}
+.bars div{display:grid;grid-template-columns:8em minmax(0,1fr) 7em;gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.bars i{display:block;height:14px;background:var(--ink);border-radius:7px}
+.ai{border:2px dashed var(--line);border-radius:14px;padding:14px;margin-top:14px}
+.err{color:var(--red);font-size:14px}
+.spin{display:inline-block;width:16px;height:16px;border:3px solid var(--line);border-top-color:var(--ink);border-radius:50%;animation:r 1s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes r{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--sub);font-size:12px}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script></head>
+<body>
+<header><div class="wrap"><a href="../" style="font-size:13px;color:inherit">← メニューへ</a>
+<h1>工事受注台帳</h1>
+<p class="lead">電話を切ったら話すだけ。受付から入金までを1行で追いかけます。<span style="font-size:13px">（試作版）</span></p>
+<nav role="tablist">
+<button role="tab" data-t="uke" aria-selected="true">受付する</button>
+<button role="tab" data-t="dai" aria-selected="false">台帳</button>
+<button role="tab" data-t="osh" aria-selected="false">今日のお知らせ<span class="badge" id="bd"></span></button>
+<button role="tab" data-t="mat" aria-selected="false">月のまとめ</button>
+<button role="tab" data-t="set" aria-selected="false">取引先</button>
+</nav></div></header>
+
+<main class="wrap">
+<section id="uke" class="on">
+<div class="grid2">
+<div class="box">
+<h2>① どこから来た依頼？</h2>
+<div class="chips" id="via"></div>
+<h2 style="margin-top:18px">② 話す（または書く）</h2>
+<div class="row" style="margin-top:0">
+<button class="mic" id="mic" title="話して入力" aria-label="話して入力" hidden>🎤</button>
+<span class="note" id="micst">思いつくまま話してOK。順番はバラバラでも、AIが整理します。</span>
+</div>
+<textarea id="talk" placeholder="例）D社の総務さんから電話。本社2階の給湯室で蛇口の下から水漏れ。来週火曜の午前に見に行く。見積がほしいって。担当は○○さんで"></textarea>
+<div class="row">
+<button class="btn" id="go">AIで整理する</button>
+<button class="btn ghost" id="ex">例文を入れる</button>
+</div>
+<p class="note">試作のため、実在のお客様の名前・住所・電話番号は入れないでください。</p>
+</div>
+<div class="box" id="conf">
+<h2>③ 確認して登録</h2>
+<p class="note" id="confnote">左で「AIで整理する」を押すと、ここに項目が並びます。違うところだけ直して登録します。</p>
+<form id="cf" hidden>
+<div class="f">
+<label for="c_name">件名</label><input id="c_name" required>
+<label for="c_cli">依頼主</label><input id="c_cli" list="clis">
+<label for="c_tan">担当</label><input id="c_tan">
+<label for="c_gen">現地確認日</label><input id="c_gen" type="date">
+<label for="c_sek">施工日</label><input id="c_sek" type="date">
+<label for="c_mit">見積</label><select id="c_mit"><option>要</option><option>不要</option><option>未定</option></select>
+<label for="c_memo">メモ</label><input id="c_memo">
+</div>
+<p class="note" id="c_q"></p>
+<div class="row"><button class="btn mint" type="submit">登録する（台帳に1行追加）</button></div>
+</form>
+<datalist id="clis"></datalist>
+</div>
+</div>
+</section>
+
+<section id="dai">
+<h2>台帳</h2>
+<p class="note">日付や金額を入れると「状態」と「次にやること」が自動で変わります（灰色の列は自動）。</p>
+<div class="filters" id="flt"></div>
+<div class="scroll"><table class="stack" id="tbl"><thead><tr><th>No</th><th>受付</th><th>件名</th><th>依頼主</th><th>担当</th><th>見積</th><th>金額(税抜)</th><th>施工日</th><th>請求日</th><th>入金日</th><th>状態（自動）</th><th>次にやること（自動）</th><th></th></tr></thead><tbody></tbody></table></div>
+<div class="row"><button class="btn ghost" id="reset">ダミーデータに戻す</button><button class="btn ghost" id="clear">空にして使い始める</button><button class="btn ghost" id="copy">表をコピー（Excelに貼れる形）</button><span class="note" id="copied"></span></div>
+</section>
+
+<section id="osh">
+<h2>今日のお知らせ</h2>
+<p class="note">毎朝8時に、事務員さんとゆうすけさんに届く想定の文面です（試作では画面に表示するだけ）。</p>
+<div id="msgs"></div>
+</section>
+
+<section id="mat">
+<h2 id="mtitle">月のまとめ</h2>
+<div class="kpis" id="kpis"></div>
+<div class="grid2">
+<div class="box"><h3 style="margin-top:0">取引先別の受注額</h3><div class="bars" id="bars"></div></div>
+<div class="box"><h3 style="margin-top:0">見るポイント</h3><ul id="pts" style="margin:0;padding-left:1.2em"></ul></div>
+</div>
+</section>
+
+<section id="set">
+<h2>取引先（締め日・支払日）</h2>
+<p class="note">ここに登録した支払条件から、入金予定日を自動で計算します。受付でこの名前と一致すると、AIが自動でつなぎます。</p>
+<div class="scroll"><table class="stack" id="ctbl"><thead><tr><th>取引先</th><th>締め</th><th>入金の目安</th><th></th></tr></thead><tbody></tbody></table></div>
+<form class="row" id="addc"><input id="nc" placeholder="取引先の名前" style="max-width:260px" required><button class="btn">追加</button></form>
+</section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const pd=s=>{if(!s)return null;const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const add=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const eom=(d,k=0)=>new Date(d.getFullYear(),d.getMonth()+1+k,0);
+const md=s=>{const d=pd(s);return d?`${d.getMonth()+1}/${d.getDate()}`:''};
+const yen=n=>n===''||n==null?'':Number(n).toLocaleString('ja-JP');
+const T=new Date();T.setHours(0,0,0,0);const today=ymd(T);
+const KEY='takada-juchu-v1';
+const PAY={'翌月末':d=>eom(d,1),'翌々月末':d=>eom(d,2),'請求から14日':d=>add(d,14)};
+
+function seed(){
+  const d=n=>ymd(add(T,n));
+  return {next:133,clients:[{name:'A社',pay:'翌月末'},{name:'B社',pay:'翌月末'},{name:'D社',pay:'翌月末'},{name:'G社',pay:'翌々月末'},{name:'H社',pay:'翌月末'},{name:'C管理',pay:'翌月末'},{name:'個人のお客様',pay:'請求から14日'}],
+  rows:[
+   {no:118,uke:d(-42),name:'G工場 給水タンク更新',cli:'G社',tan:'△△',mit:'済',amt:76000,sek:d(-29),sei:'',nyu:'',svc:false},
+   {no:121,uke:d(-52),name:'H店 キッチン下漏水',cli:'H社',tan:'□□',mit:'済',amt:58000,sek:d(-50),sei:ymd(eom(add(T,-50))),nyu:'',svc:false},
+   {no:124,uke:d(-24),name:'B駅 女子トイレ 洋便器交換',cli:'B社',tan:'○○',mit:'済',amt:142000,sek:d(-3),sei:'',nyu:'',svc:false},
+   {no:126,uke:d(-16),name:'A施設 男子トイレ 洗浄弁交換',cli:'A社',tan:'○○',mit:'済',amt:18000,sek:d(4),sei:'',nyu:'',svc:false},
+   {no:129,uke:d(-7),name:'E様邸 修理（知人）',cli:'個人のお客様',tan:'友輔',mit:'不要',amt:0,sek:d(-6),sei:'',nyu:'',svc:true},
+   {no:131,uke:d(-5),name:'F様 外水栓修理',cli:'個人のお客様',tan:'○○',mit:'要',amt:'',sek:'',sei:'',nyu:'',svc:false},
+   {no:132,uke:d(-1),name:'本社2階 給湯室 水栓下の漏水',cli:'D社',tan:'○○',mit:'要',amt:'',sek:'',sei:'',nyu:'',svc:false,gen:d(1)},
+   {no:120,uke:d(-45),name:'C住宅 ねずみ駆除',cli:'C管理',tan:'協力会社',mit:'済',amt:33000,sek:d(-41),sei:ymd(eom(add(T,-40))),nyu:d(-12),svc:false}
+  ]};
+}
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.rows)S=seed();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+function stat(r){
+  const cli=S.clients.find(c=>c.name===r.cli), pay=PAY[cli?.pay||'翌月末'];
+  if(r.svc)return{k:'サービス',c:'s-gry',n:'なし（無償対応として記録）'};
+  if(r.nyu)return{k:'完了',c:'s-grn',n:'―'};
+  if(r.sei){const due=pay(pd(r.sei));return T>due?{k:'入金遅れ',c:'s-red',n:`入金予定 ${md(ymd(due))} を過ぎた。確認の連絡`,a:1}:{k:'請求済',c:'s-org',n:`入金予定 ${md(ymd(due))}`}}
+  if(r.sek&&pd(r.sek)<T){const plan=eom(pd(r.sek)),lim=add(plan,7);
+    if(T>lim)return{k:'請求漏れ？',c:'s-red',n:`施工から${Math.round((T-pd(r.sek))/864e5)}日。請求書を出す`,a:1};
+    if(r.amt===''||r.amt==null)return{k:'請求待ち',c:'s-org',n:'金額を入れる → 月末に請求',a:0};
+    return{k:'請求待ち',c:'s-org',n:`${pd(r.sek).getMonth()+1}月末に請求`}}
+  if(r.sek)return{k:'施工予定',c:'s-yel',n:`${md(r.sek)} 施工`};
+  if(r.mit==='要'){const late=(T-pd(r.uke))/864e5>=3;return{k:'見積待ち',c:'s-blu',n:late?'見積を作る（受付から3日以上）':(r.gen?`${md(r.gen)} 現地確認 → 見積`:'見積を作る'),w:late}}
+  return{k:'受付',c:'s-blu',n:r.gen?`${md(r.gen)} 現地確認`:'施工日を決める'};
+}
+
+/* ---------- tabs ---------- */
+function tab(t){$$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$$('main section').forEach(s=>s.classList.toggle('on',s.id===t));render();}
+$$('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+
+/* ---------- 受付 ---------- */
+const VIA=['📞 電話','🏠 現場で','📠 FAX','💬 LINE'];let via=VIA[0];
+$('#via').innerHTML=VIA.map(v=>`<button class="chip" aria-pressed="${v===via}">${v}</button>`).join('');
+$$('#via .chip').forEach(b=>b.onclick=()=>{via=b.textContent;$$('#via .chip').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+const EX='D社の総務さんから電話。本社2階の給湯室で蛇口の下から水漏れしてるって。来週火曜の午前に見に行く。見積がほしいとのこと。担当は○○さんでお願い';
+$('#ex').onclick=()=>{$('#talk').value=EX};
+
+function fallback(text){
+  const cli=S.clients.find(c=>text.includes(c.name.replace('のお客様','')))?.name||'';
+  const m=text.match(/(?:で|の)([^。、]{4,24}?(?:漏れ|水漏れ|交換|修理|詰まり|故障|点検|工事))/);
+  const nt=add(T,((9-T.getDay())%7)||7);
+  return{件名:m?m[1]:text.slice(0,20),依頼主:cli,担当:(text.match(/担当は(.{1,6}?)さん/)||[])[1]||'',現地確認日:/来週火曜/.test(text)?ymd(nt):null,施工日:null,見積:/見積/.test(text)?'要':'未定',メモ:'',不明点:['（AIを使えない画面のため、簡易な読み取りです）']};
+}
+let sample=null;
+window.claude?.use?.('sample')?.then(s=>{sample=s});
+$('#go').onclick=async()=>{
+  const text=$('#talk').value.trim(); if(!text){$('#talk').focus();return}
+  const b=$('#go');b.disabled=true;b.innerHTML='<span class="spin"></span>整理中…';
+  let r;
+  try{
+    if(!sample)throw 0;
+    const prompt=`あなたは長野の設備工事会社の受付係です。次の「受付メモ」を台帳の項目に整理し、JSONだけを返してください。
+今日の日付: ${today}（${'日月火水木金土'[T.getDay()]}曜日）
+受付経路: ${via}
+登録済みの取引先: ${S.clients.map(c=>c.name).join('、')}
+JSONの形: {"件名":"場所＋症状や作業を短く（20字以内）","依頼主":"取引先名（登録済みに近ければその表記）","担当":"担当者名（敬称なし）","現地確認日":"YYYY-MM-DD または null","施工日":"YYYY-MM-DD または null","見積":"要|不要|未定","メモ":"時間帯など補足","不明点":["確認が必要なこと"]}
+ルール: 「来週火曜」などは今日の日付から計算する。書いていないことは推測せず null か空文字にし、不明点に入れる。
+受付メモ: """${text}"""`;
+    r=await sample.json(prompt,{modelTier:'quick'});
+  }catch(e){if(window.AI_LIVE){aiFail(e);r=null}else r=fallback(text)}
+  b.disabled=false;b.textContent='AIで整理する';if(!r)return;
+  $('#cf').hidden=false;$('#confnote').innerHTML='<span class="tag">AIが入れた</span> 違うところだけ直してください。';
+  $('#c_name').value=r.件名||'';$('#c_cli').value=r.依頼主||'';$('#c_tan').value=r.担当||'';
+  $('#c_gen').value=r.現地確認日||'';$('#c_sek').value=r.施工日||'';$('#c_mit').value=['要','不要','未定'].includes(r.見積)?r.見積:'未定';
+  $('#c_memo').value=[via.replace(/^\S+\s/,''),r.メモ].filter(Boolean).join('／');
+  const q=(r.不明点||[]).filter(Boolean);$('#c_q').textContent=q.length?'確認したいこと：'+q.join('／'):'';
+  if(innerWidth<820)$('#conf').scrollIntoView({behavior:'smooth'});
+};
+$('#cf').onsubmit=e=>{e.preventDefault();
+  const r={no:S.next++,uke:today,name:$('#c_name').value,cli:$('#c_cli').value,tan:$('#c_tan').value,mit:$('#c_mit').value==='要'?'要':($('#c_mit').value==='不要'?'不要':'要'),amt:'',sek:$('#c_sek').value,sei:'',nyu:'',svc:false,gen:$('#c_gen').value,memo:$('#c_memo').value};
+  if(r.cli&&!S.clients.some(c=>c.name===r.cli))S.clients.push({name:r.cli,pay:'翌月末'});
+  S.rows.unshift(r);save();$('#cf').reset();$('#cf').hidden=true;$('#talk').value='';
+  $('#confnote').textContent=`No.${r.no} を台帳に追加しました。`;tab('dai');
+};
+
+/* dictation */
+window.claude?.use?.('dictation')?.then(d=>{ if(!d)return; const m=$('#mic');m.hidden=false;let on=false,base='';
+  d.onPartial(({text})=>{$('#talk').value=base+text});
+  d.onFinal(({text})=>{base+=text;$('#talk').value=base});
+  d.onState(({state})=>{on=state==='listening';m.classList.toggle('live',on);$('#micst').textContent=on?'● 聞いています…もう一度押すと止まります':'思いつくまま話してOK。順番はバラバラでも、AIが整理します。'});
+  m.onclick=()=>{ if(on){d.stop().catch(()=>{});return} base=$('#talk').value?$('#talk').value+'\n':''; d.start().catch(err=>{$('#micst').textContent=err?.code==='not_granted'?'マイクが使えないので、文字で入力してください':'もう一度押してください'})};
+});
+
+/* ---------- 台帳 ---------- */
+const FL=['すべて','要対応だけ','請求待ち','未入金','完了'];let fl='すべて';
+function rowsF(){return S.rows.map(r=>({r,s:stat(r)})).filter(({s})=>fl==='すべて'||(fl==='要対応だけ'&&(s.a||s.w))||(fl==='請求待ち'&&s.k==='請求待ち')||(fl==='未入金'&&['請求済','入金遅れ'].includes(s.k))||(fl==='完了'&&['完了','サービス'].includes(s.k))).sort((a,b)=>(b.s.a?2:b.s.w?1:0)-(a.s.a?2:a.s.w?1:0))}
+function renderT(){
+  $('#flt').innerHTML=FL.map(f=>`<button class="chip" aria-pressed="${f===fl}">${f}</button>`).join('');
+  $$('#flt .chip').forEach(b=>b.onclick=()=>{fl=b.textContent;renderT()});
+  $('#tbl tbody').innerHTML=rowsF().map(({r,s})=>`<tr class="${s.a?'alert':''}" data-no="${r.no}">
+<td>${r.no}</td><td>${md(r.uke)}</td><td><b>${esc(r.name)}</b>${r.memo?`<div class="note">${esc(r.memo)}</div>`:''}</td><td>${esc(r.cli)}</td><td>${esc(r.tan)}</td>
+<td><select data-k="mit">${['要','済','不要'].map(o=>`<option ${o===r.mit?'selected':''}>${o}</option>`).join('')}</select></td>
+<td><input data-k="amt" inputmode="numeric" value="${esc(r.amt)}" placeholder="—"></td>
+<td><input data-k="sek" type="date" value="${esc(r.sek)}"></td><td><input data-k="sei" type="date" value="${esc(r.sei)}"></td><td><input data-k="nyu" type="date" value="${esc(r.nyu)}"></td>
+<td><span class="st ${s.c}">${s.k}</span></td><td>${esc(s.n)}</td>
+<td><label class="note" style="white-space:nowrap"><input data-k="svc" type="checkbox" ${r.svc?'checked':''} style="width:auto"> 無償</label></td></tr>`).join('');
+  $$('#tbl [data-k]').forEach(el=>el.onchange=()=>{const r=S.rows.find(x=>x.no==el.closest('tr').dataset.no),k=el.dataset.k;
+    r[k]=k==='svc'?el.checked:k==='amt'?(el.value.replace(/[^\d]/g,'')===''?'':Number(el.value.replace(/[^\d]/g,''))):el.value;save();render()});
+}
+$('#reset').onclick=()=>{if(!confirm('いまの台帳を消して、ダミーデータに戻します。よろしいですか？'))return;S=seed();save();render()};
+$('#clear').onclick=()=>{if(!confirm('ダミーのデータを消して、空の台帳にします。よろしいですか？'))return;const n=prompt('最初の受付番号（ノートの続きの番号）',S.next);if(n===null)return;S={next:+n||1,clients:S.clients.length?S.clients:[{name:'個人のお客様',pay:'請求から14日'}],rows:[]};save();render()};
+$('#copy').onclick=()=>{const h=['No','受付','件名','依頼主','担当','見積','金額','施工日','請求日','入金日','状態','次にやること'];
+  const t=[h,...S.rows.map(r=>{const s=stat(r);return[r.no,r.uke,r.name,r.cli,r.tan,r.mit,r.amt,r.sek,r.sei,r.nyu,s.k,s.n]})].map(a=>a.join('\t')).join('\n');
+  navigator.clipboard.writeText(t).then(()=>$('#copied').textContent='コピーしました').catch(()=>$('#copied').textContent='コピーできませんでした')};
+
+/* ---------- お知らせ ---------- */
+function renderO(){
+  const L=S.rows.map(r=>({r,s:stat(r)}));
+  const red=L.filter(x=>x.s.a), est=L.filter(x=>x.s.w), endm=L.filter(x=>x.s.k==='請求待ち'),todayJobs=L.filter(x=>x.r.sek===today||x.r.gen===today);
+  $('#bd').textContent=red.length||'';
+  const head=`<div class="msg"><b>☀ おはようございます　${T.getMonth()+1}/${T.getDate()}（${'日月火水木金土'[T.getDay()]}）</b>
+🔴 請求が出ていない・入金が遅れている：${red.length}件<br>🟠 請求待ち（施工済み）：${endm.length}件<br>🔵 見積が止まっている：${est.length}件<br>📅 今日の現地確認・施工：${todayJobs.length}件</div>`;
+  $('#msgs').innerHTML=head+red.map(({r,s})=>`<div class="msg"><b>🔴 No.${r.no} ${esc(r.name)}</b>${esc(r.cli)}／${r.amt!==''?yen(r.amt)+'円（税抜）':'金額未入力'}<br>${esc(s.n)}</div>`).join('')+est.map(({r,s})=>`<div class="msg"><b>🔵 No.${r.no} ${esc(r.name)}</b>${esc(s.n)}</div>`).join('')+(red.length+est.length===0?'<div class="msg">今日の要対応はありません。</div>':'');
+}
+
+/* ---------- まとめ ---------- */
+function renderM(){
+  const ym=r=>r&&r.slice(0,7), cur=ymd(T).slice(0,7);
+  const L=S.rows.map(r=>({r,s:stat(r)}));
+  const ukeN=L.filter(x=>ym(x.r.uke)===cur).length;
+  const seiAll=L.filter(x=>x.r.sei), seiAmt=seiAll.reduce((a,x)=>a+(+x.r.amt||0),0);
+  const wait=L.filter(x=>x.s.k==='請求待ち'||x.s.k==='請求漏れ？'), waitAmt=wait.reduce((a,x)=>a+(+x.r.amt||0),0);
+  const late=L.filter(x=>x.s.k==='入金遅れ'), lateAmt=late.reduce((a,x)=>a+(+x.r.amt||0),0);
+  const svc=L.filter(x=>x.r.svc).length;
+  $('#mtitle').textContent=`まとめ（${T.getFullYear()}年${T.getMonth()+1}月${T.getDate()}日時点）`;
+  $('#kpis').innerHTML=[['今月の受付',ukeN+'件',''],['請求済み（累計）',yen(seiAmt)+'円',seiAll.length+'件','big'],['請求待ち・漏れ',yen(waitAmt)+'円',wait.length+'件'],['入金遅れ',yen(lateAmt)+'円',late.length+'件'],['サービス（無償）',svc+'件','記録して見える化']]
+   .map(([k,v,s,c])=>`<div class="kpi ${c||''}"><div class="note">${k}</div><div class="v">${v}</div><div class="note">${s}</div></div>`).join('');
+  const by={};L.forEach(({r})=>{if(+r.amt)by[r.cli]=(by[r.cli]||0)+ +r.amt});
+  const mx=Math.max(1,...Object.values(by));
+  $('#bars').innerHTML=Object.entries(by).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div><span>${esc(k)}</span><i style="width:${v/mx*100}%"></i><span class="note" style="text-align:right">${yen(v)}円</span></div>`).join('')||'<p class="note">金額が入った工事がまだありません</p>';
+  const p=[];
+  if(late.length)p.push(`入金遅れが${late.length}件。取引先に確認の連絡を。`);
+  if(wait.some(x=>x.s.a))p.push('施工済みなのに請求していない工事があります。');
+  if(L.some(x=>x.s.k==='請求待ち'&&x.r.amt===''))p.push('金額が空のまま施工が終わった工事があります。');
+  if(svc)p.push(`無償対応が${svc}件。続くようなら扱いを相談。`);
+  p.push('数字はダミーです。実データを入れると、取引先ごとの入金までの日数なども出せます。');
+  $('#pts').innerHTML=p.map(x=>`<li>${x}</li>`).join('');
+}
+
+/* ---------- 取引先 ---------- */
+function renderC(){
+  $('#clis').innerHTML=S.clients.map(c=>`<option value="${esc(c.name)}">`).join('');
+  $('#ctbl tbody').innerHTML=S.clients.map((c,i)=>`<tr><td>${esc(c.name)}</td><td>月末</td><td><select data-i="${i}">${Object.keys(PAY).map(p=>`<option ${p===c.pay?'selected':''}>${p}</option>`).join('')}</select></td><td><button class="chip" data-d="${i}">削除</button></td></tr>`).join('');
+  $$('#ctbl select').forEach(s=>s.onchange=()=>{S.clients[s.dataset.i].pay=s.value;save();render()});
+  $$('#ctbl [data-d]').forEach(b=>b.onclick=()=>{S.clients.splice(b.dataset.d,1);save();render()});
+}
+$('#addc').onsubmit=e=>{e.preventDefault();const n=$('#nc').value.trim();if(n&&!S.clients.some(c=>c.name===n))S.clients.push({name:n,pay:'翌月末'});$('#nc').value='';save();render()};
+
+function render(){renderT();renderO();renderM();renderC()}
+render();
+}
+</script>
+</body></html>

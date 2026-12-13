@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<script src="../config.js"></script>
+<script src="../app.js" data-app="shinsei"></script>
+<title>福祉用具購入費 申請書づくり 試作</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0c0c);--ink:light-dark(#111,#f2f2f2);--sub:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#e2e2e2,#2c2c2c);--card:light-dark(#f5f5f5,#171717);--mint:#b8f5d0;--mintink:light-dark(#0b5d34,#b8f5d0);--red:light-dark(#c00000,#ff7a7a);--redbg:light-dark(#fdecec,#3a1515);--org:light-dark(#a24a00,#ffb26b);--orgbg:light-dark(#fff0e2,#3a2412);--blu:light-dark(#1f3864,#a9c4ff);--blubg:light-dark(#e6edf7,#16223a);--yel:light-dark(#7a5b00,#ffe08a);--yelbg:light-dark(#fff6d6,#3a3112)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--mint);color:#0b0b0b;padding:18px 16px 0}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:700 clamp(26px,5vw,40px)/1.1 "Noto Sans JP";margin:0 0 4px}
+.lead{margin:0 0 14px;font-size:15px}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav button{border:0;background:transparent;font:700 15px "Noto Sans JP";padding:12px 16px;min-height:44px;border-radius:10px 10px 0 0;color:#0b0b0b;cursor:pointer;white-space:nowrap}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+nav .badge{display:inline-block;background:#c00000;color:#fff;border-radius:10px;font-size:12px;padding:0 7px;margin-left:6px}
+main{padding:20px 16px 60px}
+section{display:none}section.on{display:block}
+.note{font-size:13px;color:var(--sub)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--card);border-radius:14px;padding:16px}
+h2{font-size:20px;margin:0 0 10px}
+h3{font-size:16px;margin:14px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:22px;padding:8px 14px;min-height:44px;font:15px "Noto Sans JP";cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+textarea,input,select{width:100%;font:16px "Noto Sans JP";color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{min-height:120px;resize:vertical}
+button.btn{font:700 16px "Noto Sans JP";border-radius:12px;padding:12px 18px;min-height:48px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.btn.ghost{background:transparent;color:var(--ink)}
+button.btn.mint{background:var(--mint);color:#0b0b0b;border-color:var(--mint)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--mintink);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.mic{width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font-size:26px;cursor:pointer}
+.mic.live{background:#c00000;color:#fff;box-shadow:0 0 0 10px rgba(192,0,0,.15)}
+.f{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px 10px;align-items:center}
+.f label{font-size:14px;color:var(--sub)}
+.tag{font-size:12px;border-radius:6px;padding:1px 7px;font-weight:700;background:var(--mint);color:#0b5d34}
+.st{display:inline-block;border-radius:12px;padding:2px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.s-red{background:var(--redbg);color:var(--red)}.s-org{background:var(--orgbg);color:var(--org)}.s-blu{background:var(--blubg);color:var(--blu)}.s-yel{background:var(--yelbg);color:var(--yel)}.s-grn{background:var(--mint);color:#0b5d34}.s-gry{background:var(--card);color:var(--sub)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-size:13px;color:var(--sub);border-bottom:2px solid var(--ink);padding:8px 6px;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:8px 6px;vertical-align:middle}
+td input,td select{padding:6px 8px;font-size:15px}
+#tbl td:nth-child(3){min-width:14em}#tbl td:nth-child(4){min-width:5em}#tbl td:nth-child(12){min-width:15em}#tbl select{min-width:4.8em}#tbl input[data-k=amt]{width:7.5em}#tbl input[type=date]{min-width:9.8em}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.alert td{background:var(--redbg)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.msg{background:var(--card);border-radius:14px;padding:14px 16px;margin-bottom:10px;max-width:640px}
+.msg b{display:block;margin-bottom:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.kpi{border-radius:14px;padding:14px 16px;background:var(--card)}
+.kpi .v{font:700 30px "Space Grotesk","Noto Sans JP";margin-top:2px}
+.kpi.big{background:var(--mint);color:#0b0b0b}
+.bars div{display:grid;grid-template-columns:8em minmax(0,1fr) 7em;gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.bars i{display:block;height:14px;background:var(--ink);border-radius:7px}
+.ai{border:2px dashed var(--line);border-radius:14px;padding:14px;margin-top:14px}
+.err{color:var(--red);font-size:14px}
+.spin{display:inline-block;width:16px;height:16px;border:3px solid var(--line);border-top-color:var(--ink);border-radius:50%;animation:r 1s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes r{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--sub);font-size:12px}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style>
+header{padding-bottom:6px}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 18px}
+.steps button{flex:1 1 140px;border:2px solid var(--line);background:var(--bg);color:var(--ink);border-radius:12px;padding:10px;min-height:52px;font:700 15px "Noto Sans JP";cursor:pointer;text-align:left}
+.steps button[aria-current=step]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.steps button.done{border-color:var(--mintink)}
+.slot{border:2px dashed var(--line);border-radius:14px;padding:14px}
+.slot img{max-width:100%;max-height:260px;display:block;margin:10px auto 0;border-radius:8px}
+.src{font-size:12px;border-radius:6px;padding:1px 7px;font-weight:700;white-space:nowrap}
+.src.h{background:#d8f3e0;color:#0b5d34}.src.k{background:#dfe8f7;color:#1f3864}.src.v{background:#fde3cf;color:#8a3d00}.src.p{background:#fff1c2;color:#6b5000}.src.x{background:var(--card);color:var(--sub)}
+.kv{display:grid;grid-template-columns:8em minmax(0,1fr) auto;gap:6px 10px;align-items:center;font-size:15px}
+.kv .k{color:var(--sub);font-size:14px}
+.warn{background:var(--yelbg);color:var(--ink);border:2px solid #bf8f00;border-radius:12px;padding:10px 14px;margin:12px 0;font-size:15px}
+.prod{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;margin-bottom:8px;background:var(--bg);cursor:pointer}
+.prod input{width:22px;height:22px}
+.payload{white-space:pre-wrap;font-size:13px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px;max-height:260px;overflow:auto}
+.reason textarea{min-height:90px}
+.form{border:2px solid var(--ink);font-size:14px}
+.form .t{text-align:center;font-weight:700;padding:8px;border-bottom:2px solid var(--ink)}
+.form table td{border:1px solid var(--line);padding:7px 8px;vertical-align:top}
+.form td.k{width:9em;font-weight:700;background:var(--card)}
+.fh{background:#d8f3e0;color:#111}.fk{background:#dfe8f7;color:#111}.fp{background:#fff1c2;color:#111}.fv{background:#fde3cf;color:#111}.fx{background:repeating-linear-gradient(45deg,transparent,transparent 6px,var(--line) 6px,var(--line) 8px);color:var(--sub)}
+.ck{display:flex;gap:10px;align-items:flex-start;background:var(--card);border-radius:10px;padding:10px 12px;margin-bottom:8px;font-size:15px}
+.ck b{min-width:1.2em}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+</style></head>
+<body>
+<header><div class="wrap"><a href="../" style="font-size:13px;color:inherit">← メニューへ</a>
+<h1>福祉用具購入費 申請書づくり</h1>
+<p class="lead">書類を読み取り、訪問メモから「必要な理由」を下書きして、申請書の形に。<span style="font-size:13px">（試作版・架空の記入見本で試してください）</span></p>
+</div></header>
+
+<main class="wrap">
+<div class="warn" style="margin-top:0"><b>試作のため、実在の利用者さんの書類・情報は入れないでください。</b>「見本を使う」ボタンで、架空の記入見本を使って試せます。</div>
+<div class="steps" id="steps">
+<button data-s="1" aria-current="step">① 書類を読み取る</button>
+<button data-s="2">② 訪問メモ・商品</button>
+<button data-s="3">③ 理由の下書き</button>
+<button data-s="4">④ 申請書と提出前チェック</button>
+</div>
+
+<section id="s1" class="on">
+<div class="grid2">
+<div class="slot"><h2>介護保険被保険者証</h2><input type="file" accept="image/*" data-f="hihoken"><div class="row"><button class="btn ghost" data-m="hihoken">見本を使う</button></div><img id="i_hihoken" alt="被保険者証の画像" hidden></div>
+<div class="slot"><h2>利用者基本情報</h2><input type="file" accept="image/*" data-f="kihon"><div class="row"><button class="btn ghost" data-m="kihon">見本を使う</button></div><img id="i_kihon" alt="利用者基本情報の画像" hidden></div>
+</div>
+<div class="row"><button class="btn" id="rd">AIで読み取る</button><span class="note">読み取りには氏名・番号を含む画像をAIに渡します。本番では事業者向けの契約・設定のAIに限ります。</span></div>
+<div class="box" id="res1" style="margin-top:16px" hidden>
+<h2>読み取った内容</h2>
+<div class="legend"><span class="src h">被保険者証から</span><span class="src k">利用者基本情報から</span></div>
+<div class="kv" id="kv"></div>
+<div id="mis"></div>
+<h3>暮らしの情報（理由の材料）</h3>
+<div class="kv" id="kv2"></div>
+<div class="row"><button class="btn mint" data-go="2">この内容で次へ</button></div>
+</div>
+</section>
+
+<section id="s2">
+<div class="grid2">
+<div class="box">
+<h2>訪問で見たこと・聞いたこと</h2>
+<div class="row" style="margin-top:0"><button class="mic" id="mic" aria-label="話して入力" hidden>🎤</button><span class="note" id="micst">からだのこと・いまの環境・本人や家族の言葉・試したときの様子を、見たまま話してください。</span></div>
+<textarea id="memo" style="min-height:180px"></textarea>
+<div class="row"><button class="btn ghost" id="exm">見本のメモを入れる</button></div>
+</div>
+<div class="box">
+<h2>選んだ商品</h2>
+<p class="note" style="margin-top:0">商品リスト（試作用のダミー）から選びます。申請書1枚に3商品まで。</p>
+<div id="plist"></div>
+<p class="note" id="psum"></p>
+</div></div>
+<div class="row"><button class="btn mint" data-go="3">理由の下書きへ</button></div>
+</section>
+
+<section id="s3">
+<div class="grid2">
+<div class="box">
+<h2>AIに渡す内容</h2>
+<p class="note" style="margin-top:0">氏名・被保険者番号・住所・電話・生年月日・家族の名前は<b>渡しません</b>。下がそのまま全部です。</p>
+<div class="payload" id="pay"></div>
+<div class="row"><button class="btn" id="mk">理由の下書きをつくる</button></div>
+</div>
+<div class="box">
+<h2>必要な理由（下書き）</h2>
+<div id="rs" class="note">左の「理由の下書きをつくる」を押すと、様式の①②③の形で出ます。直してから次へ進みます。</div>
+<div id="rq"></div>
+<div class="row" id="ract" hidden><button class="btn ghost" data-re="もっと具体的に、動作の評価（どの動作で・どんな危険が・どう変わるか）を詳しく">もっと具体的に</button><button class="btn ghost" data-re="全体をもっと短く、各項目2文以内に">短くする</button><button class="btn mint" data-go="4">申請書へ</button></div>
+</div></div>
+</section>
+
+<section id="s4">
+<div class="grid2">
+<div>
+<div class="form"><div class="t">長野市介護保険居宅介護（介護予防）福祉用具購入費支給申請書（イメージ）</div>
+<table style="font-size:14px"><tbody id="ft"></tbody></table></div>
+<div class="legend"><span class="src h">被保険者証から</span><span class="src k">基本情報から</span><span class="src p">商品リストから</span><span class="src v">AIの下書き（人が確認）</span><span class="src x">ご本人が記入</span></div>
+</div>
+<div class="box">
+<h2>提出前チェック</h2>
+<div class="f" style="margin-bottom:12px"><label for="prev">今年度すでに支給を受けた購入額</label><input id="prev" inputmode="numeric" value="0"></div>
+<div id="cks"></div>
+<div class="row"><button class="btn" id="cpy">申請書の文面をコピー</button><span class="note" id="cpd"></span></div>
+<p class="note">年間の上限（10万円・4月〜翌3月）は制度上の一般的な値です。最新の取り扱いは長野市に確認してください。</p>
+</div></div>
+</section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const yen=n=>Math.round(+n||0).toLocaleString('ja-JP');
+const PRODUCTS=[
+ {id:1,種目:'入浴補助用具',名:'折りたたみシャワーベンチ（ひじ掛け付）',メーカー:'メーカーA',価格:30000},
+ {id:2,種目:'入浴補助用具',名:'浴槽台（ソフトクッション）',メーカー:'メーカーA',価格:24200},
+ {id:3,種目:'入浴補助用具',名:'高さ調節付 浴槽手すり',メーカー:'メーカーA',価格:26000},
+ {id:4,種目:'入浴補助用具',名:'バスボード（入浴台）',メーカー:'メーカーB',価格:15400},
+ {id:5,種目:'入浴補助用具',名:'シャワーチェア（背付・回転座面）',メーカー:'メーカーB',価格:38500},
+ {id:6,種目:'腰掛便座',名:'ポータブルトイレ（木製・ひじ掛け跳ね上げ）',メーカー:'メーカーC',価格:59800},
+ {id:7,種目:'腰掛便座',名:'補高便座（3cm）',メーカー:'メーカーC',価格:9900}];
+const MEMO='足の力が落ちてきて、立ち座りの時にふらつくことが多い。先月お風呂場で転んだ（ケガはなし）。それで家族から相談。今はひじ掛けのない低いお風呂の椅子を使っていて、立ち上がるのが大変そう。本人は湯船につかりたいと言っているが、浴槽が深くて、またぐ時につかまる所がない。シャワーベンチを試してもらったら、ひじ掛けを持って楽に立ち上がれた。浴槽台と手すりも一緒に試して、出入りが安定した。';
+const FB_READ={本人:{氏名:['見本 花子','h'],フリガナ:['ミホン ハナコ','k'],生年月日:['昭和○○年○○月○○日','h'],住所:['長野市○○町1丁目2番3号（架空）','h'],電話:['000-0000-0000','k'],被保険者番号:['0000000000','h'],保険者番号:['202010','h']},
+ 要介護度:{被保険者証:'要支援1',基本情報:'要支援2'},
+ 暮らし:{相談経路:'家族からの相談',住まい:'入所中（○○ホーム・架空）',浴室:'記載なし',段差:'記載なし',家族構成:'長女・次女あり（長女夫婦と同居していた）',日中独居:'記載なし',家族の状況:'長女夫婦と同居していたが関係が良好でなく、ホームへ入居（本人は納得していない様子）'},_fb:1};
+const ST={step:1,img:{},read:null,ok:false,pick:new Set([1,2,3]),reason:null};
+let sample=null;window.claude?.use?.('sample')?.then(s=>{sample=s});
+
+function go(n){ST.step=n;$$('#steps button').forEach(b=>{b.toggleAttribute('aria-current',b.dataset.s==n);if(b.dataset.s==n)b.setAttribute('aria-current','step')});$$('main section').forEach(s=>s.classList.toggle('on',s.id==='s'+n));
+  if(n===3)renderPay();if(n===4)renderForm();scrollTo({top:0,behavior:'smooth'})}
+$$('#steps button').forEach(b=>b.onclick=()=>go(+b.dataset.s));
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g)go(+g.dataset.go)});
+
+/* step1 */
+function setImg(k,blob){ST.img[k]=blob;const i=$('#i_'+k);i.src=URL.createObjectURL(blob);i.hidden=false}
+$$('[data-f]').forEach(inp=>inp.onchange=()=>{if(inp.files[0])setImg(inp.dataset.f,inp.files[0])});
+$$('[data-m]').forEach(b=>b.onclick=async()=>{try{setImg(b.dataset.m,await (await fetch(`mihon_${b.dataset.m}.jpg`)).blob())}catch(e){alert('見本の画像はこの公開版には入れていません。手元にある架空の記入見本の画像を「ファイルを選択」から選んでください。')}});
+$('#rd').onclick=async()=>{
+  const b=$('#rd');
+  if(!ST.img.hihoken||!ST.img.kihon){$('#res1').hidden=false;$('#kv').innerHTML='<p class="err" style="grid-column:1/-1">2枚とも選んでください（「見本を使う」でも可）。</p>';return}
+  b.disabled=true;b.innerHTML='<span class="spin"></span>読み取り中…';
+  let r;
+  try{ if(!sample)throw 0;const lim=await sample.limits?.().catch(()=>null);if(lim&&!lim.images)throw 0;
+    const j=await sample.json(`1枚目は介護保険被保険者証、2枚目は利用者基本情報です。福祉用具購入費支給申請書に使う項目を読み取り、JSONだけを返してください。読めない所は空文字。推測で埋めない。
+形: {"本人":{"氏名":"","フリガナ":"","生年月日":"","住所":"","電話":"","被保険者番号":"","保険者番号":""},"出どころ":{"氏名":"被保険者証|基本情報", ...同じキー},"要介護度":{"被保険者証":"","基本情報":""},"暮らし":{"相談経路":"","住まい":"","浴室":"","段差":"","家族構成":"","日中独居":"","家族の状況":""}}
+暮らしの欄は、丸や□で囲まれた選択肢を読み取る。家族の名前・連絡先は暮らしに入れない。`,{modelTier:'default',images:[ST.img.hihoken,ST.img.kihon]});
+    r={本人:{},要介護度:j.要介護度||{},暮らし:j.暮らし||{}};
+    for(const[k,v]of Object.entries(j.本人||{}))r.本人[k]=[v,(j.出どころ?.[k]||'').includes('基本')?'k':'h'];
+  }catch(e){if(window.AI_LIVE){aiFail(e);r=null}else r=FB_READ}
+  b.disabled=false;b.textContent='AIで読み取る';if(!r)return;ST.read=r;ST.ok=false;renderRead();
+};
+function renderRead(){
+  const r=ST.read;$('#res1').hidden=false;
+  $('#kv').innerHTML=Object.entries(r.本人).map(([k,[v,s]])=>`<span class="k">${esc(k)}</span><span>${esc(v)||'<span class="err">読めませんでした</span>'}</span><span class="src ${s}">${s==='h'?'被保険者証':'基本情報'}</span>`).join('');
+  const a=r.要介護度.被保険者証,c=r.要介護度.基本情報;
+  $('#mis').innerHTML=(a&&c&&a!==c?`<div class="warn"><b>⚠ 要介護度が書類で違います</b><br>被保険者証「${esc(a)}」／利用者基本情報「${esc(c)}」。どちらが新しいか確認してください。<label style="display:flex;gap:8px;margin-top:6px"><input type="checkbox" id="okc" style="width:22px;height:22px" ${ST.ok?'checked':''}> 確認した</label></div>`:`<p class="note">要介護度：${esc(a||c)}</p>`)+(r._fb?'<p class="note">※AIを使えない画面のため、見本の読み取り結果を表示しています。</p>':'');
+  $('#okc')&&($('#okc').onchange=e=>ST.ok=e.target.checked);
+  $('#kv2').innerHTML=Object.entries(r.暮らし).map(([k,v])=>`<span class="k">${esc(k)}</span><span>${esc(v)||'—'}</span><span class="src k">基本情報</span>`).join('');
+  $$('#steps button')[0].classList.add('done');
+}
+
+/* step2 */
+$('#exm').onclick=()=>{$('#memo').value=MEMO};
+function renderP(){
+  $('#plist').innerHTML=PRODUCTS.map(p=>`<label class="prod"><input type="checkbox" value="${p.id}" ${ST.pick.has(p.id)?'checked':''}><span><b>${esc(p.名)}</b><br><span class="note">${esc(p.種目)}／${esc(p.メーカー)}</span></span><span>${yen(p.価格)}円</span></label>`).join('');
+  $$('#plist input').forEach(i=>i.onchange=()=>{i.checked?ST.pick.add(+i.value):ST.pick.delete(+i.value);sumP()});sumP();
+}
+function sumP(){const ps=picked();$('#psum').innerHTML=`${ps.length}商品・合計 <b>${yen(ps.reduce((a,p)=>a+p.価格,0))}円</b>${ps.length>3?'<br><span class="err">1枚に書けるのは3商品までです（2枚に分ける）</span>':''}`}
+const picked=()=>PRODUCTS.filter(p=>ST.pick.has(p.id));
+window.claude?.use?.('dictation')?.then(d=>{if(!d)return;const m=$('#mic');m.hidden=false;let on=false,base='';
+  d.onPartial(({text})=>{$('#memo').value=base+text});d.onFinal(({text})=>{base+=text;$('#memo').value=base});
+  d.onState(({state})=>{on=state==='listening';m.classList.toggle('live',on);$('#micst').textContent=on?'● 聞いています…もう一度押すと止まります':'見たまま話してください。'});
+  m.onclick=()=>{if(on){d.stop().catch(()=>{});return}base=$('#memo').value?$('#memo').value+'\n':'';d.start().catch(err=>{$('#micst').textContent=err?.code==='not_granted'?'マイクが使えないので、文字で入力してください':'もう一度押してください'})}});
+
+/* step3 */
+function payload(){
+  const r=ST.read||FB_READ, kaigo=r.要介護度.基本情報||r.要介護度.被保険者証;
+  const l=r.暮らし;
+  return `【要介護度】${kaigo}
+【相談経路】${l.相談経路||''}
+【住まい・浴室・段差】${[l.住まい,l.浴室&&'浴室:'+l.浴室,l.段差&&'段差:'+l.段差].filter(Boolean).join('／')}
+【同居・家族】${[l.家族構成,l.日中独居&&'日中独居:'+l.日中独居].filter(Boolean).join('／')}
+【訪問メモ】${$('#memo').value.trim()||'（なし）'}
+【選んだ商品】${picked().map(p=>`${p.名}（${p.種目}）`).join('、')}`;
+}
+function renderPay(){$('#pay').textContent=payload()}
+function fbReason(){const ps=picked();return{理由1:'ご家族と同居。下肢筋力の低下により、立ち座りの際にふらつきが多い。先月、浴室で転倒（ケガなし）したことから、ご家族より相談があった。',
+ 理由2:'現在はひじ掛けのない低い浴室用椅子を使用しており、立ち座りの際に転倒の危険がある。湯船につかりたいという本人の希望があるが、浴槽が深く、またぐ際につかまる所がないため転倒の危険が高い。',
+ 理由3:ps.map(p=>({商品:p.名,文:/ベンチ|チェア/.test(p.名)?'ひじ掛けと座面の高さにより立ち座りが安定する。試用時に、ひじ掛けを持って楽に立ち上がれることを確認した。':/浴槽台/.test(p.名)?'浴槽内の段差が小さくなり、湯船からの立ち上がりを安全に行える。':/手すり/.test(p.名)?'浴槽をまたぐ際につかまる所ができ、出入りを安全に行える。':'（訪問メモに材料がないため、確認が必要）'})),
+ 確認したいこと:['同居の状況（基本情報ではホーム入居の記載あり。現在の住まいを確認）','日中ひとりになる時間があるか'],_fb:1}}
+async function mk(extra){
+  const b=$('#mk');b.disabled=true;b.innerHTML='<span class="spin"></span>下書き中…';
+  let r;
+  try{ if(!sample)throw 0;
+    r=await sample.json(`あなたは福祉用具専門相談員です。下の【材料】だけを使って、福祉用具購入費支給申請書の「福祉用具購入が必要な理由」の下書きを書き、JSONだけを返してください。
+形: {"理由1":"①同居者（介護者）の有無・病状・身体状況","理由2":"②どのような生活課題があるか","理由3":[{"商品":"商品名","文":"③その用具でどのような改善を見込むか"}],"確認したいこと":["材料が足りない・食い違う点"]}
+ルール:
+1. 材料にないことは書かない。足りない・食い違うときは「確認したいこと」に書く
+2. 動作の評価は具体的に（どの動作で・どんな危険が・どう変わるか）
+3. 本人・家族の希望は残して書く
+4. 各項目2〜3文、「である」調。③は選んだ商品ごとに1つずつ
+${extra?'5. 追加の指示: '+extra:''}
+【材料】
+${payload()}${ST.reason?`
+【前回の下書き】${JSON.stringify(ST.reason)}`:''}`,{modelTier:'default'});
+  }catch(e){if(window.AI_LIVE){aiFail(e);r=null}else r=fbReason()}
+  b.disabled=false;b.textContent='理由の下書きをつくる';if(!r)return;ST.reason=r;renderR();
+}
+$('#mk').onclick=()=>mk('');
+$$('[data-re]').forEach(b=>b.onclick=()=>mk(b.dataset.re));
+function renderR(){const r=ST.reason;
+  $('#rs').innerHTML=`<div class="reason"><h3>① 同居者の有無・病状・身体状況</h3><textarea data-r="理由1">${esc(r.理由1)}</textarea><h3>② 生活課題</h3><textarea data-r="理由2">${esc(r.理由2)}</textarea><h3>③ 用具で見込む改善（商品ごと）</h3>${(r.理由3||[]).map((x,i)=>`<label class="note" for="r3_${i}">${esc(x.商品)}</label><textarea id="r3_${i}" data-r3="${i}">${esc(x.文)}</textarea>`).join('')}</div>${r._fb?'<p class="note">※AIを使えない画面のため、見本の下書きを表示しています。</p>':''}`;
+  $('#rq').innerHTML=(r.確認したいこと||[]).length?`<div class="warn"><b>確認したいこと</b><ul style="margin:4px 0 0">${r.確認したいこと.map(q=>`<li>${esc(q)}</li>`).join('')}</ul></div>`:'';
+  $$('[data-r]').forEach(t=>t.oninput=()=>r[t.dataset.r]=t.value);$$('[data-r3]').forEach(t=>t.oninput=()=>r.理由3[t.dataset.r3].文=t.value);
+  $('#ract').hidden=false;$$('#steps button')[2].classList.add('done');
+}
+
+/* step4 */
+function reasonText(){const r=ST.reason;if(!r)return'';return`①${r.理由1}\n②${r.理由2}\n③${(r.理由3||[]).map((x,i)=>`${i+1}. ${x.商品}：${x.文}`).join('\n')}`}
+function renderForm(){
+  const r=ST.read||FB_READ,h=r.本人,ps=picked().slice(0,3),tot=ps.reduce((a,p)=>a+p.価格,0);
+  const cell=(k,[v,s],span=3)=>`<td class="k">${k}</td><td class="f${s}" colspan="${span}">${esc(v)}</td>`;
+  $('#ft').innerHTML=`<tr>${cell('フリガナ',h.フリガナ||['',''])}</tr><tr>${cell('被保険者氏名',h.氏名||['',''])}</tr>
+<tr><td class="k">生年月日</td><td class="fh">${esc(h.生年月日?.[0])}</td><td class="k">被保険者番号</td><td class="fh">${esc(h.被保険者番号?.[0])}</td></tr>
+<tr><td class="k">保険者番号</td><td class="fh" colspan="3">${esc(h.保険者番号?.[0])}（長野市）</td></tr>
+<tr>${cell('住所',h.住所||['',''])}</tr><tr>${cell('連絡先（電話）',h.電話||['',''])}</tr>
+${ps.map((p,i)=>`<tr><td class="k">用具${i+1}</td><td class="fp">${esc(p.種目)}<br>${esc(p.名)}</td><td class="fp">${esc(p.メーカー)}／ケアサポート太陽<br>（事業者番号）</td><td class="fp">${yen(p.価格)}円<br>領収日：販売日</td></tr>`).join('')}
+<tr><td class="k">必要な理由</td><td class="fv" colspan="3" style="white-space:pre-wrap">${esc(reasonText())||'（③で下書きをつくってください）'}</td></tr>
+<tr><td class="k">振込口座</td><td class="fx" colspan="3">ご本人が記入（空けておく）</td></tr>
+<tr><td class="k">申請者の署名</td><td class="fx" colspan="3">ご本人が記入（空けておく）</td></tr>`;
+  const prev=+$('#prev').value.replace(/[^\d]/g,'')||0,left=100000-prev-tot;
+  const R=ST.reason,miss=r.要介護度.被保険者証&&r.要介護度.基本情報&&r.要介護度.被保険者証!==r.要介護度.基本情報;
+  const C=[[Object.values(h).every(x=>x[0]),'必須欄（氏名・番号・住所など）が入っている'],
+   [R&&R.理由3&&R.理由3.length===ps.length,'理由が商品ごとに書かれている'],
+   [left>=0,`今年度の購入合計 ${yen(prev+tot)}円／上限10万円（${left>=0?'あと'+yen(left)+'円':yen(-left)+'円オーバー：超えた分は自己負担'}）`],
+   [!miss||ST.ok,miss?'要介護度が書類で違う → ①で「確認した」にチェック':'要介護度は書類どうしで一致'],
+   [!(R?.確認したいこと||[]).length,(R?.確認したいこと||[]).length?`AIからの確認事項が${R.確認したいこと.length}件残っている`:'AIからの確認事項なし'],
+   [null,'添付：領収書・商品の概要（カタログ）を用意'],[null,'口座・署名はご本人へ（訪問時に）']];
+  $('#cks').innerHTML=C.map(([ok,t])=>`<div class="ck"><b style="color:${ok===null?'inherit':ok?'var(--mintink)':'var(--red)'}">${ok===null?'□':ok?'✔':'!'}</b><span>${esc(t)}</span></div>`).join('');
+  $$('#steps button')[3].classList.add('done');
+}
+$('#prev').oninput=renderForm;
+$('#cpy').onclick=()=>{const r=ST.read||FB_READ,h=r.本人;const t=[...Object.entries(h).map(([k,v])=>`${k}：${v[0]}`),...picked().slice(0,3).map((p,i)=>`用具${i+1}：${p.種目}／${p.名}／${p.メーカー}／${yen(p.価格)}円`),'福祉用具購入が必要な理由：',reasonText()].join('\n');
+  navigator.clipboard.writeText(t).then(()=>$('#cpd').textContent='コピーしました').catch(()=>$('#cpd').textContent='コピーできませんでした')};
+
+renderP();
+}
+</script>
+</body></html>

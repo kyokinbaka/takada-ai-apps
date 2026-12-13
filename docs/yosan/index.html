@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<script src="../config.js"></script>
+<script src="../app.js" data-app="yosan" data-sync="takada-yosan-v1"></script>
+<title>実行予算 試作</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c0c0c);--ink:light-dark(#111,#f2f2f2);--sub:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#e2e2e2,#2c2c2c);--card:light-dark(#f5f5f5,#171717);--mint:#b8f5d0;--mintink:light-dark(#0b5d34,#b8f5d0);--red:light-dark(#c00000,#ff7a7a);--redbg:light-dark(#fdecec,#3a1515);--org:light-dark(#a24a00,#ffb26b);--orgbg:light-dark(#fff0e2,#3a2412);--blu:light-dark(#1f3864,#a9c4ff);--blubg:light-dark(#e6edf7,#16223a);--yel:light-dark(#7a5b00,#ffe08a);--yelbg:light-dark(#fff6d6,#3a3112)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans JP",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--mint);color:#0b0b0b;padding:18px 16px 0}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:700 clamp(26px,5vw,40px)/1.1 "Noto Sans JP";margin:0 0 4px}
+.lead{margin:0 0 14px;font-size:15px}
+nav{display:flex;gap:4px;overflow-x:auto}
+nav button{border:0;background:transparent;font:700 15px "Noto Sans JP";padding:12px 16px;min-height:44px;border-radius:10px 10px 0 0;color:#0b0b0b;cursor:pointer;white-space:nowrap}
+nav button[aria-selected=true]{background:var(--bg);color:var(--ink)}
+nav .badge{display:inline-block;background:#c00000;color:#fff;border-radius:10px;font-size:12px;padding:0 7px;margin-left:6px}
+main{padding:20px 16px 60px}
+section{display:none}section.on{display:block}
+.note{font-size:13px;color:var(--sub)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--card);border-radius:14px;padding:16px}
+h2{font-size:20px;margin:0 0 10px}
+h3{font-size:16px;margin:14px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:22px;padding:8px 14px;min-height:44px;font:15px "Noto Sans JP";cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+textarea,input,select{width:100%;font:16px "Noto Sans JP";color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{min-height:120px;resize:vertical}
+button.btn{font:700 16px "Noto Sans JP";border-radius:12px;padding:12px 18px;min-height:48px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.btn.ghost{background:transparent;color:var(--ink)}
+button.btn.mint{background:var(--mint);color:#0b0b0b;border-color:var(--mint)}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--mintink);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.mic{width:64px;height:64px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font-size:26px;cursor:pointer}
+.mic.live{background:#c00000;color:#fff;box-shadow:0 0 0 10px rgba(192,0,0,.15)}
+.f{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:8px 10px;align-items:center}
+.f label{font-size:14px;color:var(--sub)}
+.tag{font-size:12px;border-radius:6px;padding:1px 7px;font-weight:700;background:var(--mint);color:#0b5d34}
+.st{display:inline-block;border-radius:12px;padding:2px 10px;font-size:13px;font-weight:700;white-space:nowrap}
+.s-red{background:var(--redbg);color:var(--red)}.s-org{background:var(--orgbg);color:var(--org)}.s-blu{background:var(--blubg);color:var(--blu)}.s-yel{background:var(--yelbg);color:var(--yel)}.s-grn{background:var(--mint);color:#0b5d34}.s-gry{background:var(--card);color:var(--sub)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{text-align:left;font-size:13px;color:var(--sub);border-bottom:2px solid var(--ink);padding:8px 6px;white-space:nowrap}
+td{border-bottom:1px solid var(--line);padding:8px 6px;vertical-align:middle}
+td input,td select{padding:6px 8px;font-size:15px}
+#tbl td:nth-child(3){min-width:14em}#tbl td:nth-child(4){min-width:5em}#tbl td:nth-child(12){min-width:15em}#tbl select{min-width:4.8em}#tbl input[data-k=amt]{width:7.5em}#tbl input[type=date]{min-width:9.8em}
+td.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.alert td{background:var(--redbg)}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.msg{background:var(--card);border-radius:14px;padding:14px 16px;margin-bottom:10px;max-width:640px}
+.msg b{display:block;margin-bottom:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-bottom:16px}
+.kpi{border-radius:14px;padding:14px 16px;background:var(--card)}
+.kpi .v{font:700 30px "Space Grotesk","Noto Sans JP";margin-top:2px}
+.kpi.big{background:var(--mint);color:#0b0b0b}
+.bars div{display:grid;grid-template-columns:8em minmax(0,1fr) 7em;gap:10px;align-items:center;margin:6px 0;font-size:14px}
+.bars i{display:block;height:14px;background:var(--ink);border-radius:7px}
+.ai{border:2px dashed var(--line);border-radius:14px;padding:14px;margin-top:14px}
+.err{color:var(--red);font-size:14px}
+.spin{display:inline-block;width:16px;height:16px;border:3px solid var(--line);border-top-color:var(--ink);border-radius:50%;animation:r 1s linear infinite;vertical-align:middle;margin-right:6px}
+@keyframes r{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spin{animation:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--sub);font-size:12px}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style>
+.pbar{height:12px;background:var(--line);border-radius:6px;overflow:hidden;min-width:90px}
+.pbar i{display:block;height:100%;background:var(--ink)}
+.pbar i.w{background:#bf8f00}.pbar i.x{background:#c00000}
+.cat{display:grid;grid-template-columns:5.5em minmax(0,1fr) 13em 4.5em;gap:10px;align-items:center;margin:8px 0;font-size:14px}
+.big{font:700 clamp(28px,5vw,40px) "Space Grotesk","Noto Sans JP"}
+.receipt{max-width:100%;border-radius:10px;border:1px solid var(--line)}
+#rt select[data-k="区分"],#bt select{min-width:6.8em}
+td input.sm{width:5.5em}td input.md{width:9em}td input.lg{width:13em}
+</style></head>
+<body>
+<header><div class="wrap"><a href="../" style="font-size:13px;color:inherit">← メニューへ</a>
+<h1>実行予算</h1>
+<p class="lead">見積書からたたきをつくり、請求書を撮れば実績がたまる。<span style="font-size:13px">（試作版）</span></p>
+<nav role="tablist">
+<button role="tab" data-t="ichi" aria-selected="true">工事の一覧</button>
+<button role="tab" data-t="tsuku" aria-selected="false">予算をつくる</button>
+<button role="tab" data-t="jis" aria-selected="false">請求書を撮る</button>
+<button role="tab" data-t="naka" aria-selected="false">工事の中身</button>
+</nav></div></header>
+
+<main class="wrap">
+<section id="ichi" class="on">
+<div class="kpis" id="kp"></div>
+<div class="scroll"><table class="stack" id="lt"><thead><tr><th>No</th><th>工事</th><th>種類</th><th>請負(税抜)</th><th>予算(原価)</th><th>実績</th><th>消化率</th><th>予定粗利率</th><th>判定</th><th></th></tr></thead><tbody></tbody></table></div>
+<details class="box" style="margin-top:14px"><summary style="cursor:pointer;font-weight:700;min-height:32px">＋ 工事を追加する</summary>
+<div class="row"><input id="ap_no" placeholder="No" inputmode="numeric" style="max-width:6em" aria-label="工事No"><input id="ap_name" placeholder="工事名" style="max-width:22em" aria-label="工事名"><select id="ap_kind" style="max-width:7em" aria-label="種類"><option>本格</option><option>簡易</option></select><input id="ap_amt" placeholder="請負金額(税抜)" inputmode="numeric" style="max-width:11em" aria-label="請負金額"><button class="btn" id="ap_go">追加</button></div></details>
+<div class="row"><button class="btn ghost" id="reset">ダミーデータに戻す</button><button class="btn ghost" id="clear">空にして使い始める</button></div>
+<p class="note">「本格版」は今の実行予算表（7シート）、「簡易」は受注台帳の3列（材料・人工・外注）で管理する想定です。</p>
+</section>
+
+<section id="tsuku">
+<div class="grid2" style="grid-template-columns:minmax(0,1fr)">
+<div class="box">
+<h2>① どの工事？</h2>
+<select id="tp"></select>
+<h2 style="margin-top:16px">② 見積書の内容</h2>
+<p class="note" style="margin-top:0">見積書の明細を貼り付けてください（写真の読み取りは「請求書を撮る」と同じ仕組みで追加予定）。</p>
+<textarea id="est" style="min-height:200px"></textarea>
+<h3>③ 見積にない前提（任意）</h3>
+<input id="pre" value="職人2人×4日、日当25,000円。天井と電気は協力会社に外注。">
+<div class="row"><button class="btn" id="mk">AIでたたきをつくる</button><button class="btn ghost" id="exe">見本の見積書を入れる</button></div>
+</div>
+<div class="box">
+<h2>④ たたきを直して確定</h2>
+<div id="sum" class="note">左で「AIでたたきをつくる」を押すと、ここに明細が並びます。</div>
+<div class="scroll"><table id="bt"><thead><tr><th>工種</th><th>項目</th><th>数量</th><th>単位</th><th>単価</th><th>金額</th><th>区分</th><th></th></tr></thead><tbody></tbody></table></div>
+<div id="extra"></div>
+<div class="row" id="bact" hidden><button class="btn mint" id="fix">この予算で確定</button><button class="btn ghost" id="addl">行を足す</button><button class="btn ghost" id="cp">Excelに貼れる形でコピー</button><span class="note" id="cpd"></span></div>
+</div></div>
+</section>
+
+<section id="jis">
+<div class="grid2">
+<div class="box">
+<h2>① 請求書・納品書を撮る</h2>
+<p class="note" style="margin-top:0">スマホなら撮影、パソコンなら画像を選びます。月まとめの請求書は、現場ごとに分けて提案します。</p>
+<input type="file" id="file" accept="image/*">
+<div class="row"><button class="btn" id="rd" disabled>AIで読み取る</button><button class="btn ghost" id="mih">見本の請求書で試す</button></div>
+<div style="margin-top:12px"><img id="pv" class="receipt" alt="選んだ請求書の画像" hidden></div>
+</div>
+<div class="box">
+<h2>② 実績に入れる</h2>
+<div id="rsum" class="note">読み取ると、ここに1品目1行で並びます。工事・区分を確かめて入れます。</div>
+<div class="scroll"><table id="rt"><thead><tr><th>入れる</th><th>日付</th><th>工事</th><th>品名</th><th>区分</th><th>金額(税抜)</th></tr></thead><tbody></tbody></table></div>
+<div class="row" id="ract" hidden><button class="btn mint" id="rin">チェックした行を実績に入れる</button></div>
+</div></div>
+</section>
+
+<section id="naka">
+<div class="row" style="margin-top:0"><select id="np" style="max-width:420px"></select></div>
+<div class="kpis" id="nk" style="margin-top:14px"></div>
+<div class="grid2">
+<div class="box"><h3 style="margin-top:0">原価区分ごとの予算と実績</h3><div id="cats"></div><p class="note">判定：消化率90%未満＝OK、90〜100%＝注意、100%超＝超過（ゆうすけさんのテンプレートと同じ基準）</p></div>
+<div class="box"><h3 style="margin-top:0">実績の明細</h3><div class="scroll"><table id="at"><thead><tr><th>日付</th><th>区分</th><th>内容</th><th>金額</th></tr></thead><tbody></tbody></table></div>
+<h3>完工時のふり返りメモ</h3><textarea id="memo" placeholder="予算とずれた理由を1〜3行。例）便器の仕様変更で材料が増えた。追加請求できなかった。"></textarea>
+<div class="row"><button class="btn ghost" id="sv">メモを保存</button><span class="note" id="svd"></span></div></div>
+</div>
+</section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const yen=n=>Math.round(+n||0).toLocaleString('ja-JP');
+const pct=x=>isFinite(x)?(x*100).toFixed(1)+'%':'—';
+const CATS=['材料費','労務費','外注費','機械費','経費'];
+const KEY='takada-yosan-v1';
+const EST=`見積書（見本）　小学校 理科室 空調設備設置工事　請負金額 3,750,000円（税抜）
+1. パッケージエアコン 天吊形 室内機 4台・室外機 2台　一式　2,480,000
+2. 冷媒配管工事　一式　260,000
+3. ドレン配管工事　一式　85,000
+4. 保温工事　一式　60,000
+5. 天井開口・復旧工事　一式　310,000
+6. 電気工事（電源・制御配線）　一式　230,000
+7. 室外機基礎工事　2か所　120,000
+8. 試運転調整　一式　45,000
+9. 諸経費　一式　160,000
+合計　3,750,000`;
+function seed(){return{ps:[
+ {no:130,name:'小学校 理科室 空調設置',kind:'本格',contract:3750000,target:.2,budget:[],actual:[],memo:''},
+ {no:127,name:'I社 寮 給湯器更新',kind:'本格',contract:1280000,target:.2,budget:[
+   {k:'機器',i:'業務用給湯器 一式',q:1,u:'式',p:640000,c:'材料費'},{k:'配管',i:'給湯・給水配管',q:1,u:'式',p:120000,c:'材料費'},{k:'据付',i:'職人 2人×3日',q:6,u:'人工',p:25000,c:'労務費'},{k:'電気',i:'電源工事',q:1,u:'式',p:80000,c:'外注費'},{k:'撤去',i:'既設撤去・産廃',q:1,u:'式',p:30000,c:'経費'}],
+  actual:[{d:'11/20',c:'材料費',t:'給湯器（○○商事）',a:648000},{d:'11/28',c:'材料費',t:'配管材一式',a:131000},{d:'12/02',c:'労務費',t:'職人 6人工',a:150000},{d:'12/05',c:'外注費',t:'電気工事（△△電設）',a:39000}],memo:''},
+ {no:124,name:'B駅 女子トイレ 洋便器交換',kind:'簡易',contract:142000,target:.2,budget:[{k:'材料',i:'材料費',q:1,u:'式',p:70000,c:'材料費'},{k:'人工',i:'1.5人日',q:1.5,u:'人工',p:25000,c:'労務費'},{k:'外注',i:'外注・その他',q:1,u:'式',p:5000,c:'外注費'}],
+  actual:[{d:'12/10',c:'労務費',t:'職人 1.5人工',a:37500}],memo:''},
+ {no:126,name:'A施設 男子トイレ 洗浄弁交換',kind:'簡易',contract:18000,target:.2,budget:[{k:'材料',i:'材料費',q:1,u:'式',p:6000,c:'材料費'},{k:'人工',i:'0.25人日',q:.25,u:'人工',p:25000,c:'労務費'}],actual:[],memo:''}
+]}}
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!S.ps)S=seed();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const bsum=p=>p.budget.reduce((a,l)=>a+l.q*l.p,0), asum=p=>p.actual.reduce((a,l)=>a+ +l.a,0);
+const judge=r=>r>1?['超過','s-red','x']:r>=.9?['注意','s-yel','w']:['OK','s-grn',''];
+let sample=null;window.claude?.use?.('sample')?.then(s=>{sample=s});
+
+function tab(t){$$('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$$('main section').forEach(s=>s.classList.toggle('on',s.id===t));render()}
+$$('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+
+/* 一覧 */
+function renderL(){
+  const L=S.ps.map(p=>{const B=bsum(p),A=asum(p),r=B?A/B:0;return{p,B,A,r,g:B?(p.contract-B)/p.contract:NaN}});
+  const withB=L.filter(x=>x.B), gsum=withB.reduce((a,x)=>a+(x.p.contract-x.B),0);
+  $('#kp').innerHTML=[['進行中の工事',L.length+'件',`本格 ${L.filter(x=>x.p.kind==='本格').length}／簡易 ${L.filter(x=>x.p.kind==='簡易').length}`,'big'],['予定粗利（予算あり）',yen(gsum)+'円',withB.length+'件'],['注意（90%以上）',L.filter(x=>x.B&&x.r>=.9&&x.r<=1).length+'件','残りの発注を確認'],['予算オーバー',L.filter(x=>x.B&&x.r>1).length+'件','追加請求できるか確認'],['予算がまだ',L.filter(x=>!x.B).length+'件','「予算をつくる」へ']]
+   .map(([k,v,s,c])=>`<div class="kpi ${c||''}"><div class="note">${k}</div><div class="v">${v}</div><div class="note">${s}</div></div>`).join('');
+  L.sort((a,b)=>(!a.B)-(!b.B)||b.r-a.r);
+  $('#lt tbody').innerHTML=L.map(({p,B,A,r,g})=>{const j=judge(r);return`<tr><td>${p.no}</td><td><b>${esc(p.name)}</b></td><td>${p.kind}</td><td class="n">${yen(p.contract)}</td><td class="n">${B?yen(B):'—'}</td><td class="n">${yen(A)}</td>
+<td>${B?`<div class="pbar"><i class="${j[2]}" style="width:${Math.min(100,r*100)}%"></i></div><span class="note">${pct(r)}</span>`:''}</td><td>${B?pct(g):'—'}</td><td>${B?`<span class="st ${j[1]}">${j[0]}</span>`:'<span class="st s-gry">予算なし</span>'}</td>
+<td><button class="chip" data-go="${p.no}">${B?'中身を見る':'予算をつくる'}</button></td></tr>`}).join('');
+  $$('[data-go]').forEach(b=>b.onclick=()=>{const p=S.ps.find(x=>x.no==b.dataset.go);if(bsum(p)){$('#np').value=p.no;tab('naka')}else{$('#tp').value=p.no;tab('tsuku')}});
+}
+$('#reset').onclick=()=>{if(!confirm('いまの内容を消して、ダミーデータに戻します。よろしいですか？'))return;S=seed();save();draft=null;render()};
+$('#clear').onclick=()=>{if(!confirm('ダミーの工事をすべて消して、空にします。よろしいですか？'))return;S={ps:[]};save();draft=null;render()};
+$('#ap_go').onclick=()=>{const no=+$('#ap_no').value.replace(/[^\d]/g,''),name=$('#ap_name').value.trim(),amt=+$('#ap_amt').value.replace(/[^\d]/g,'');if(!no||!name||!amt){alert('No・工事名・請負金額を入れてください');return}if(S.ps.some(p=>p.no===no)){alert('そのNoはもうあります');return}S.ps.push({no,name,kind:$('#ap_kind').value,contract:amt,target:.2,budget:[],actual:[],memo:''});save();['#ap_no','#ap_name','#ap_amt'].forEach(x=>$(x).value='');render()};
+
+/* 予算をつくる */
+let draft=null,extra=[];
+$('#exe').onclick=()=>{$('#est').value=EST;$('#tp').value=130};
+function fbBudget(){return{lines:[
+ {工種:'機器',項目:'室内機 天吊形×4・室外機×2',数量:1,単位:'式',単価:1980000,区分:'材料費'},{工種:'配管',項目:'冷媒配管 材料',数量:1,単位:'式',単価:95000,区分:'材料費'},
+ {工種:'配管',項目:'ドレン配管 材料',数量:1,単位:'式',単価:28000,区分:'材料費'},{工種:'保温',項目:'保温材',数量:1,単位:'式',単価:22000,区分:'材料費'},
+ {工種:'据付',項目:'職人 2人×4日',数量:8,単位:'人工',単価:25000,区分:'労務費'},{工種:'天井',項目:'天井開口・復旧（協力会社）',数量:1,単位:'式',単価:240000,区分:'外注費'},
+ {工種:'電気',項目:'電源・制御配線（協力会社）',数量:1,単位:'式',単価:180000,区分:'外注費'},{工種:'基礎',項目:'室外機基礎 材料・生コン',数量:2,単位:'か所',単価:30000,区分:'材料費'},
+ {工種:'仮設',項目:'高所作業台 リース',数量:1,単位:'式',単価:25000,区分:'機械費'},{工種:'諸経費',項目:'運搬・駐車場など',数量:1,単位:'式',単価:40000,区分:'経費'}],
+ 追加候補:[{項目:'既設天井材・梱包材の産廃処分',理由:'見積に処分費が見当たらない',概算:30000}],質問:['室外機基礎は自社施工か外注か','試運転調整はメーカー立会いが必要か'],_fb:true}}
+$('#mk').onclick=async()=>{
+  const est=$('#est').value.trim();if(!est){$('#est').focus();return}
+  const b=$('#mk');b.disabled=true;b.innerHTML='<span class="spin"></span>つくっています…';
+  let r;
+  try{ if(!sample)throw 0;
+    r=await sample.json(`あなたは長野の設備工事会社の積算担当です。次の見積書（お客様への売値）をもとに、社内の実行予算（原価）のたたきをつくり、JSONだけを返してください。
+形: {"lines":[{"工種":"","項目":"","数量":数値,"単位":"","単価":数値,"区分":"材料費|労務費|外注費|機械費|経費"}],"追加候補":[{"項目":"","理由":"","概算":数値}],"質問":[""]}
+ルール:
+1. 売値ではなく原価で考える。機器・材料は売値のおよそ75〜85%、外注は売値の75〜80%を目安にする
+2. 労務費は前提の「人数×日数」を人工として、日当を単価にする
+3. 見積にない費用（産廃処分・運搬・駐車場・高所作業台など）は lines に入れず「追加候補」に出す
+4. 分からないことは推測せず「質問」に入れる。10〜14行程度に
+前提: ${$('#pre').value}
+見積書:
+"""${est}"""`,{modelTier:'default'});
+  }catch(e){if(window.AI_LIVE){aiFail(e);r=null}else r=fbBudget()}
+  b.disabled=false;b.textContent='AIでたたきをつくる';if(!r)return;
+  draft=(r.lines||[]).map(l=>({k:l.工種||'',i:l.項目||'',q:+l.数量||1,u:l.単位||'式',p:+l.単価||0,c:CATS.includes(l.区分)?l.区分:'材料費',ai:1}));
+  extra=r.追加候補||[];draft.q=r.質問||[];draft.fb=r._fb;renderB();
+};
+function renderB(){
+  const p=S.ps.find(x=>x.no==$('#tp').value);
+  if(!draft){$('#bt tbody').innerHTML='';$('#bact').hidden=true;$('#extra').innerHTML='';return}
+  const B=draft.reduce((a,l)=>a+l.q*l.p,0),g=p?(p.contract-B)/p.contract:NaN,ok=g>=(p?.target||.2);
+  $('#sum').innerHTML=`<div class="kpis" style="margin:0 0 10px"><div class="kpi"><div class="note">予算（原価）合計</div><div class="v">${yen(B)}円</div></div><div class="kpi ${ok?'big':''}"><div class="note">予定粗利率（目標${pct(p?.target||.2)}）</div><div class="v">${pct(g)}</div><div class="note">${ok?'目標に届いています':'目標に届いていません。発注先・数量を見直し'}</div></div></div>${draft.fb?'<p class="note">※AIを使えない画面のため、見本の結果を表示しています。</p>':''}<span class="tag">AI</span> の行はAIのたたき。数量・単価を直してから確定します。`;
+  $('#bt tbody').innerHTML=draft.map((l,i)=>`<tr data-i="${i}"><td><input class="sm" data-k="k" value="${esc(l.k)}"></td><td><input class="lg" data-k="i" value="${esc(l.i)}">${l.ai?' <span class="tag">AI</span>':''}</td><td><input class="sm" data-k="q" inputmode="decimal" value="${l.q}"></td><td><input class="sm" data-k="u" value="${esc(l.u)}"></td><td><input class="md" data-k="p" inputmode="numeric" value="${l.p}"></td><td class="n">${yen(l.q*l.p)}</td><td><select data-k="c">${CATS.map(c=>`<option ${c===l.c?'selected':''}>${c}</option>`).join('')}</select></td><td><button class="chip" data-del="${i}" aria-label="行を消す">✕</button></td></tr>`).join('');
+  $$('#bt [data-k]').forEach(el=>el.onchange=()=>{const l=draft[el.closest('tr').dataset.i],k=el.dataset.k;l[k]=['q','p'].includes(k)?+el.value.replace(/[^\d.]/g,'')||0:el.value;l.ai=0;renderB()});
+  $$('#bt [data-del]').forEach(b=>b.onclick=()=>{draft.splice(b.dataset.del,1);renderB()});
+  $('#extra').innerHTML=(extra.length?`<h3>見積に入っていないかも（追加候補）</h3>`+extra.map((x,i)=>`<div class="msg"><b>⚠ ${esc(x.項目)}</b>${esc(x.理由)}（概算 ${yen(x.概算)}円）<div class="row" style="margin-top:6px"><button class="chip" data-x="${i}">予算に入れる</button></div></div>`).join(''):'')+((draft.q||[]).length?`<h3>確認したいこと</h3><ul>${draft.q.map(q=>`<li>${esc(q)}</li>`).join('')}</ul>`:'');
+  $$('[data-x]').forEach(b=>b.onclick=()=>{const x=extra.splice(b.dataset.x,1)[0];draft.push({k:'経費',i:x.項目,q:1,u:'式',p:+x.概算||0,c:'経費',ai:1});renderB()});
+  $('#bact').hidden=false;
+}
+$('#tp').onchange=renderB;
+$('#addl').onclick=()=>{draft.push({k:'',i:'',q:1,u:'式',p:0,c:'材料費'});renderB()};
+$('#fix').onclick=()=>{const p=S.ps.find(x=>x.no==$('#tp').value);p.budget=draft.map(({k,i,q,u,p:pr,c})=>({k,i,q,u,p:pr,c}));save();draft=null;$('#sum').textContent='確定しました。';renderB();$('#np').value=p.no;tab('naka')};
+$('#cp').onclick=()=>{const t=[['工種','名称・項目','規格・摘要','数量','単位','単価（円）','金額（円）','原価区分','業者名・発注先','備考'],...draft.map(l=>[l.k,l.i,'',l.q,l.u,l.p,l.q*l.p,l.c,'',l.ai?'AIたたき':''])].map(a=>a.join('\t')).join('\n');
+  navigator.clipboard.writeText(t).then(()=>$('#cpd').textContent='コピーしました（2_実行予算明細の列順）').catch(()=>$('#cpd').textContent='コピーできませんでした')};
+
+/* 請求書を撮る */
+let blob=null,rlines=[];
+$('#file').onchange=()=>{blob=$('#file').files[0]||null;$('#rd').disabled=!blob;if(blob){$('#pv').src=URL.createObjectURL(blob);$('#pv').hidden=false}};
+$('#mih').onclick=async()=>{try{blob=await (await fetch('seikyu_mihon.jpg')).blob();$('#pv').src=URL.createObjectURL(blob);$('#pv').hidden=false;$('#rd').disabled=false;read()}catch(e){$('#rsum').textContent='見本の画像を読み込めませんでした'}};
+$('#rd').onclick=read;
+function fbRead(){return{業者:'○○設備資材 株式会社（見本）',lines:[
+ {日付:'12/03',工事No:124,品名:'洋風便器 床排水 一式',区分:'材料費',金額:68000},{日付:'12/03',工事No:124,品名:'給水フレキ管・止水栓',区分:'材料費',金額:10000},
+ {日付:'12/16',工事No:130,品名:'冷媒管 2分3分 20m×2',区分:'材料費',金額:38000},{日付:'12/16',工事No:130,品名:'ドレン管 VP25×12',区分:'材料費',金額:14400},
+ {日付:'12/16',工事No:130,品名:'保温材 一式',区分:'材料費',金額:9800},{日付:'12/18',工事No:130,品名:'吊りボルト・アンカー',区分:'材料費',金額:7600}],合計確認:'明細の合計147,800円＝請求書の小計と一致',_fb:true}}
+async function read(){
+  if(!blob)return;const b=$('#rd');b.disabled=true;b.innerHTML='<span class="spin"></span>読み取り中…';
+  let r;
+  try{ if(!sample)throw 0; const lim=await sample.limits?.().catch(()=>null); if(lim&&!lim.images)throw 0;
+    r=await sample.json(`この請求書・納品書の画像を読み取り、実行予算の「実績」に入れる行をJSONだけで返してください。
+進行中の工事: ${S.ps.map(p=>`No.${p.no} ${p.name}`).join('／')}
+形: {"業者":"","lines":[{"日付":"MM/DD","工事No":数値またはnull,"品名":"","区分":"材料費|労務費|外注費|機械費|経費","金額":税抜の数値}],"合計確認":"明細の合計と請求書の合計が合うかの一言"}
+ルール: 1品目1行。現場名から工事Noを当て、当てられなければ null。税込しかなければ税抜に直す。読めない所は品名に★をつける。`,{modelTier:'default',images:[blob]});
+  }catch(e){if(window.AI_LIVE){aiFail(e);r=null}else r=fbRead()}
+  b.disabled=false;b.textContent='AIで読み取る';if(!r)return;
+  rlines=(r.lines||[]).map(l=>({...l,on:l.工事No!=null}));
+  $('#rsum').innerHTML=`<b>${esc(r.業者||'')}</b>　${esc(r.合計確認||'')}${r._fb?'<br>※AIを使えない画面のため、見本の結果を表示しています。':''}`;
+  renderR();
+}
+function renderR(){
+  $('#rt tbody').innerHTML=rlines.map((l,i)=>`<tr data-i="${i}"><td><input type="checkbox" data-k="on" ${l.on?'checked':''} style="width:auto" aria-label="この行を入れる"></td><td>${esc(l.日付)}</td><td><select data-k="工事No"><option value="">（選ぶ）</option>${S.ps.map(p=>`<option value="${p.no}" ${p.no==l.工事No?'selected':''}>No.${p.no} ${esc(p.name)}</option>`).join('')}</select></td><td>${esc(l.品名)}</td><td><select data-k="区分">${CATS.map(c=>`<option ${c===l.区分?'selected':''}>${c}</option>`).join('')}</select></td><td class="n">${yen(l.金額)}</td></tr>`).join('');
+  $$('#rt [data-k]').forEach(el=>el.onchange=()=>{const l=rlines[el.closest('tr').dataset.i],k=el.dataset.k;l[k]=k==='on'?el.checked:k==='工事No'?(el.value?+el.value:null):el.value});
+  $('#ract').hidden=!rlines.length;
+}
+$('#rin').onclick=()=>{let n=0;rlines.filter(l=>l.on&&l.工事No).forEach(l=>{S.ps.find(p=>p.no==l.工事No).actual.push({d:l.日付,c:l.区分,t:l.品名,a:+l.金額||0});n++});save();rlines=[];renderR();$('#rsum').textContent=`${n}行を実績に入れました。「工事の一覧」で消化率が変わっています。`};
+
+/* 中身 */
+function renderN(){
+  const p=S.ps.find(x=>x.no==$('#np').value)||S.ps[0];if(!p)return;
+  const B=bsum(p),A=asum(p),r=B?A/B:0,j=judge(r);
+  $('#nk').innerHTML=[['請負金額（税抜）',yen(p.contract)+'円',''],['予算（原価）',B?yen(B)+'円':'未作成',''],['予定粗利率',B?pct((p.contract-B)/p.contract):'—','目標 '+pct(p.target),'big'],['実績',yen(A)+'円',B?'消化率 '+pct(r):''],['判定',B?j[0]:'—','']]
+   .map(([k,v,s,c])=>`<div class="kpi ${c||''}"><div class="note">${k}</div><div class="v">${v}</div><div class="note">${s}</div></div>`).join('');
+  $('#cats').innerHTML=CATS.map(c=>{const b=p.budget.filter(l=>l.c===c).reduce((a,l)=>a+l.q*l.p,0),a=p.actual.filter(l=>l.c===c).reduce((s,l)=>s+ +l.a,0);if(!b&&!a)return'';const rr=b?a/b:(a?2:0),jj=judge(rr);
+    return`<div class="cat"><b>${c}</b><div class="pbar"><i class="${jj[2]}" style="width:${Math.min(100,rr*100)}%"></i></div><span class="note">${yen(a)} / ${yen(b)}円</span><span class="st ${jj[1]}">${b?jj[0]:'予算なし'}</span></div>`}).join('')||'<p class="note">予算も実績もまだありません。</p>';
+  $('#at tbody').innerHTML=p.actual.map(l=>`<tr><td>${esc(l.d)}</td><td>${esc(l.c)}</td><td>${esc(l.t)}</td><td class="n">${yen(l.a)}</td></tr>`).join('')||'<tr><td colspan="4" class="note">まだありません</td></tr>';
+  $('#memo').value=p.memo||'';
+}
+$('#np').onchange=renderN;
+$('#sv').onclick=()=>{const p=S.ps.find(x=>x.no==$('#np').value);p.memo=$('#memo').value;save();$('#svd').textContent='保存しました'};
+
+function render(){
+  const o=S.ps.map(p=>`<option value="${p.no}">No.${p.no} ${esc(p.name)}（${p.kind}）</option>`).join('');
+  const a=$('#tp').value,b=$('#np').value;$('#tp').innerHTML=o;$('#np').innerHTML=o;$('#tp').value=a||130;$('#np').value=b||127;
+  renderL();renderB();renderN();
+}
+render();
+}
+</script>
+</body></html>
